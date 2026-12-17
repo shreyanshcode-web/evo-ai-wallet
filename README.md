@@ -126,3 +126,8 @@ This project is built with:
 - 💹 Fully functioning buying and selling window
 - 📊 Technical Model training
 """
+
+## Project files
+
+- [package.json](package.json)
+- [src](src)

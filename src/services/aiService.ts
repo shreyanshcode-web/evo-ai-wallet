@@ -1,16 +1,10 @@
 
 import axios from "axios";
 
-// Prefer environment variable (Vite exposes variables prefixed with VITE_ to the client).
-// If an env var is not provided, we fallback to the in-repo key for backward compatibility,
-// but this is unsafe for public repos and should be replaced with a secret in CI/CD.
-const GROQ_API_KEY = (import.meta.env as any).VITE_GROQ_API_KEY || "enter your gork api \
- 
-  ";
+const GROQ_API_KEY = ((import.meta.env as any).VITE_GROQ_API_KEY || "").trim();
 
-if (!((import.meta.env as any).VITE_GROQ_API_KEY)) {
-  // Warn in dev when the repo contains a hardcoded key
-  console.warn("Using hardcoded Groq API key. Move the key to an environment variable VITE_GROQ_API_KEY to avoid committing secrets.");
+if (!GROQ_API_KEY) {
+  console.info("VITE_GROQ_API_KEY not configured; using built-in market analysis fallback.");
 }
 
 // Flag to toggle between mock and production API calls
@@ -145,10 +139,18 @@ export const getAIAnalysis = async (cryptoSymbol: string): Promise<AIAnalysisRes
   try {
     const symbol = cryptoSymbol.toUpperCase();
     
-    // Use mock data if flag is true and we have a mock response for this symbol
-    if (USE_MOCK_DATA && mockAnalysisResponses[symbol]) {
+    // Use mock data if flag is true or no Groq key is configured
+    if ((USE_MOCK_DATA || !GROQ_API_KEY) && mockAnalysisResponses[symbol]) {
       console.log(`Using mock data for ${symbol}`);
       return mockAnalysisResponses[symbol];
+    }
+    if (!GROQ_API_KEY) {
+      return {
+        analysis: `${symbol} market trend analysis requires a VITE_GROQ_API_KEY configuration for live AI synthesis.`,
+        sentiment: "neutral",
+        confidence: 0.5,
+        keyPoints: ["Using fallback analysis (no VITE_GROQ_API_KEY set)"],
+      };
     }
     
     // Make an actual API call to Groq
@@ -221,8 +223,8 @@ export const getAIAnalysis = async (cryptoSymbol: string): Promise<AIAnalysisRes
 // Chatbot function using Groq API
 export const getChatbotResponse = async (message: string): Promise<string> => {
   try {
-    // Use mock responses if flag is true
-    if (USE_MOCK_DATA) {
+    // Use mock responses if flag is true or no Groq key is configured
+    if (USE_MOCK_DATA || !GROQ_API_KEY) {
       console.log("Using mock chatbot response");
       // Mock responses for specific queries
       if (message.toLowerCase().includes("bitcoin") || message.toLowerCase().includes("btc")) {

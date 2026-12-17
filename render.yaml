@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: evo-ai-wallet-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        value: https://evo-ai-wallet.vercel.app
